@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KilatStudioPro - Studio Foto Produk AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #e2e8f0;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .image-preview-container {
+            background-image: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%);
+            background-position: 0 0, 10px 10px;
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="border-b border-slate-700 bg-slate-900/80 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="zap" class="text-blue-500 h-6 w-6"></i>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                    KilatStudioPro
+                </h1>
+            </div>
+            <div class="text-sm text-slate-400 hidden sm:block">
+                Ubah foto biasa jadi profesional dalam sekejap
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-4 sm:p-8">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- Left Column: Input & Controls -->
+            <div class="space-y-6">
+                
+                <!-- Upload Section -->
+                <div class="glass-panel rounded-2xl p-6 shadow-xl">
+                    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i data-lucide="upload-cloud" class="text-blue-400"></i> 1. Upload Produk
+                    </h2>
+                    
+                    <div id="drop-zone" class="border-2 border-dashed border-slate-600 rounded-xl h-64 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 hover:bg-slate-800/50 transition-all relative overflow-hidden group">
+                        <input type="file" id="file-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        
+                        <div id="upload-placeholder" class="text-center pointer-events-none transition-opacity duration-300">
+                            <div class="bg-slate-700 p-4 rounded-full inline-flex mb-3 group-hover:scale-110 transition-transform">
+                                <i data-lucide="image-plus" class="h-8 w-8 text-slate-300"></i>
+                            </div>
+                            <p class="text-slate-300 font-medium">Klik atau Tarik Foto ke Sini</p>
+                            <p class="text-slate-500 text-sm mt-1">JPG, PNG (Max 5MB)</p>
+                        </div>
+
+                        <img id="original-preview" class="absolute inset-0 w-full h-full object-contain hidden p-2 bg-slate-900/50 backdrop-blur-sm" alt="Preview">
+                        <button id="remove-image" class="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white p-1.5 rounded-full hidden z-20">
+                            <i data-lucide="x" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div class="glass-panel rounded-2xl p-6 shadow-xl">
+                    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i data-lucide="sliders" class="text-purple-400"></i> 2. Pilih Gaya Studio
+                    </h2>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                        <button onclick="selectPreset('Studio Bersih', 'High key professional product photography, pure white clean background, soft studio lighting, 8k resolution, highly detailed.')" class="preset-btn p-3 rounded-lg border border-slate-600 hover:border-blue-500 bg-slate-800 hover:bg-slate-700 transition text-sm text-center flex flex-col items-center gap-2">
+                            <div class="w-6 h-6 rounded-full bg-white border border-slate-300"></div>
+                            Studio Putih
+                        </button>
+                        <button onclick="selectPreset('Elegan Mewah', 'Product photography on a dark marble podium, dramatic lighting, luxury atmosphere, bokeh background, golden highlights, 8k.')" class="preset-btn p-3 rounded-lg border border-slate-600 hover:border-blue-500 bg-slate-800 hover:bg-slate-700 transition text-sm text-center flex flex-col items-center gap-2">
+                            <div class="w-6 h-6 rounded-full bg-gradient-to-br from-gray-800 to-black border border-slate-600"></div>
+                            Mewah
+                        </button>
+                        <button onclick="selectPreset('Nuansa Alam', 'Product placed on a wooden table with leaves and sunlight shadows, nature aesthetic, organic feel, bright natural lighting, photorealistic.')" class="preset-btn p-3 rounded-lg border border-slate-600 hover:border-blue-500 bg-slate-800 hover:bg-slate-700 transition text-sm text-center flex flex-col items-center gap-2">
+                            <div class="w-6 h-6 rounded-full bg-gradient-to-br from-green-700 to-green-900 border border-slate-600"></div>
+                            Alam
+                        </button>
+                        <button onclick="selectPreset('Neon Cyber', 'Product photography with neon blue and pink lighting, cyberpunk aesthetic, reflective wet surface, futuristic, cinematic.')" class="preset-btn p-3 rounded-lg border border-slate-600 hover:border-blue-500 bg-slate-800 hover:bg-slate-700 transition text-sm text-center flex flex-col items-center gap-2">
+                            <div class="w-6 h-6 rounded-full bg-gradient-to-br from-pink-500 to-blue-500 border border-slate-600"></div>
+                            Neon
+                        </button>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-sm text-slate-400 mb-2">Deskripsi Tambahan (Prompt AI)</label>
+                        <textarea id="custom-prompt" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition" placeholder="Contoh: Letakkan produk di atas pasir pantai saat matahari terbenam..."></textarea>
+                    </div>
+
+                    <button id="generate-btn" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transform transition hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="h-5 w-5"></i>
+                        Generate Foto Profesional
+                    </button>
+                    <p id="error-msg" class="text-red-400 text-sm mt-3 text-center hidden"></p>
+                </div>
+            </div>
+
+            <!-- Right Column: Output -->
+            <div class="space-y-6">
+                <div class="glass-panel rounded-2xl p-6 shadow-xl h-full min-h-[500px] flex flex-col">
+                    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i data-lucide="image" class="text-green-400"></i> Hasil Studio
+                    </h2>
+                    
+                    <div class="flex-grow image-preview-container rounded-xl border border-slate-700 relative flex items-center justify-center overflow-hidden group">
+                        
+                        <!-- Initial State -->
+                        <div id="output-placeholder" class="text-center p-6">
+                            <i data-lucide="aperture" class="h-16 w-16 text-slate-600 mx-auto mb-4 opacity-50"></i>
+                            <p class="text-slate-500">Hasil foto akan muncul di sini</p>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="loading-state" class="absolute inset-0 bg-slate-900/90 z-20 flex flex-col items-center justify-center hidden">
+                            <div class="loader mb-4"></div>
+                            <p class="text-blue-400 font-medium animate-pulse">AI sedang memotret ulang produk Anda...</p>
+                            <p class="text-slate-500 text-sm mt-2">Bisa memakan waktu 10-20 detik</p>
+                        </div>
+
+                        <!-- Result Image -->
+                        <img id="result-image" class="max-w-full max-h-full object-contain shadow-2xl hidden" alt="Result">
+                        
+                    </div>
+
+                    <!-- Actions -->
+                    <div id="action-buttons" class="mt-4 grid grid-cols-2 gap-4 hidden">
+                        <button id="download-btn" class="bg-slate-700 hover:bg-slate-600 text-white py-2 px-4 rounded-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="download"></i> Download
+                        </button>
+                        <button onclick="document.getElementById('custom-prompt').focus()" class="bg-slate-800 hover:bg-slate-700 text-blue-400 py-2 px-4 rounded-lg transition border border-slate-700">
+                            Coba Lagi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- Configuration ---
+        // System will provide the API Key automatically in the environment
+        const apiKey = ""; 
+        const MODEL_NAME = "gemini-2.5-flash-image-preview";
+
+        // --- State Management ---
+        let currentFileBase64 = null;
+        let currentFileType = null;
+
+        // --- DOM Elements ---
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+        const originalPreview = document.getElementById('original-preview');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+        const removeImgBtn = document.getElementById('remove-image');
+        const generateBtn = document.getElementById('generate-btn');
+        const loadingState = document.getElementById('loading-state');
+        const resultImage = document.getElementById('result-image');
+        const outputPlaceholder = document.getElementById('output-placeholder');
+        const errorMsg = document.getElementById('error-msg');
+        const actionButtons = document.getElementById('action-buttons');
+        const promptInput = document.getElementById('custom-prompt');
+        const downloadBtn = document.getElementById('download-btn');
+
+        // --- Initialization ---
+        lucide.createIcons();
+
+        // --- Event Listeners ---
+
+        // 1. File Upload Logic
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        // Drag and Drop Visuals
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-blue-500', 'bg-slate-800/50');
+        });
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-blue-500', 'bg-slate-800/50');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-blue-500', 'bg-slate-800/50');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect();
+            }
+        });
+
+        removeImgBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent triggering file input
+            resetUpload();
+        });
+
+        // 2. Preset Logic
+        window.selectPreset = (name, promptText) => {
+            promptInput.value = promptText;
+            // Visual feedback
+            const btns = document.querySelectorAll('.preset-btn');
+            btns.forEach(btn => btn.classList.remove('ring-2', 'ring-blue-500'));
+            event.currentTarget.classList.add('ring-2', 'ring-blue-500');
+        };
+
+        // 3. Generation Logic
+        generateBtn.addEventListener('click', async () => {
+            if (!currentFileBase64) {
+                showError("Harap upload foto produk terlebih dahulu.");
+                return;
+            }
+            if (!promptInput.value.trim()) {
+                showError("Harap pilih gaya atau tulis deskripsi.");
+                return;
+            }
+
+            startLoading();
+
+            try {
+                // Construct the prompt specifically for Product Photography
+                const systemPrefix = "Act as a professional product photographer and editor. I am providing an image of a product. Your task is to KEEP the product exactly as it is (do not morph, distort, or change the product itself), but completely REPLACE the background and lighting to match this description: ";
+                const finalPrompt = systemPrefix + promptInput.value;
+
+                const base64Data = await generateImage(finalPrompt, currentFileBase64);
+                
+                if (base64Data) {
+                    showResult(base64Data);
+                } else {
+                    throw new Error("Gagal mendapatkan gambar dari AI.");
+                }
+
+            } catch (err) {
+                console.error(err);
+                showError(err.message || "Terjadi kesalahan saat memproses gambar.");
+                stopLoading();
+            }
+        });
+
+        // 4. Download Logic
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'kilatstudiopro-' + Date.now() + '.png';
+            link.href = resultImage.src;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+
+        // --- Helper Functions ---
+
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showError("Ukuran file terlalu besar (Max 5MB).");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentFileBase64 = e.target.result.split(',')[1]; // Remove data:image/...;base64,
+                currentFileType = file.type;
+                
+                originalPreview.src = e.target.result;
+                originalPreview.classList.remove('hidden');
+                uploadPlaceholder.classList.add('opacity-0');
+                removeImgBtn.classList.remove('hidden');
+                errorMsg.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetUpload() {
+            fileInput.value = '';
+            currentFileBase64 = null;
+            originalPreview.src = '';
+            originalPreview.classList.add('hidden');
+            uploadPlaceholder.classList.remove('opacity-0');
+            removeImgBtn.classList.add('hidden');
+        }
+
+        function startLoading() {
+            loadingState.classList.remove('hidden');
+            outputPlaceholder.classList.add('hidden');
+            resultImage.classList.add('hidden');
+            actionButtons.classList.add('hidden');
+            generateBtn.disabled = true;
+            errorMsg.classList.add('hidden');
+        }
+
+        function stopLoading() {
+            loadingState.classList.add('hidden');
+            generateBtn.disabled = false;
+        }
+
+        function showResult(base64Data) {
+            stopLoading();
+            // Handle both raw base64 and data URI
+            const imgSrc = base64Data.startsWith('data:image') ? base64Data : `data:image/png;base64,${base64Data}`;
+            resultImage.src = imgSrc;
+            resultImage.classList.remove('hidden');
+            actionButtons.classList.remove('hidden');
+            
+            // Scroll to result on mobile
+            if (window.innerWidth < 1024) {
+                resultImage.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorMsg.classList.remove('hidden');
+        }
+
+        // --- API Interaction (Gemini) ---
+
+        async function generateImage(prompt, imageBase64) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{
+                    parts: [
+                        { text: prompt },
+                        {
+                            inlineData: {
+                                mimeType: "image/png", // Assume PNG/JPG, API handles mostly standard formats
+                                data: imageBase64
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseModalities: ["IMAGE", "TEXT"], // Explicitly ask for image
+                    temperature: 0.4 // Lower temperature for more adherence to the image content
+                }
+            };
+
+            // Exponential Backoff Logic
+            const maxRetries = 3;
+            let delay = 1000;
+
+            for (let i = 0; i <= maxRetries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        console.error("API Error Details:", errorData);
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    
+                    // Parsing Gemini Response
+                    // Check for inlineData (Image)
+                    const imagePart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                    
+                    if (imagePart && imagePart.inlineData && imagePart.inlineData.data) {
+                        return imagePart.inlineData.data;
+                    } else {
+                        // Sometimes it might return text if it refuses the request
+                        const textPart = data.candidates?.[0]?.content?.parts?.find(p => p.text);
+                        if (textPart) {
+                            throw new Error("AI menolak memproses (Kebijakan Konten): " + textPart.text);
+                        }
+                        throw new Error("Format respons tidak dikenali.");
+                    }
+
+                } catch (error) {
+                    console.warn(`Attempt ${i + 1} failed:`, error);
+                    if (i === maxRetries) throw error;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
